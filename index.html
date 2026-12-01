@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1b2a">
+
+<title>Divisor de Texto para IA</title>
+
+<style>
+:root {
+    --primary-dark: #0d1b2a;
+    --secondary-dark: #1b263b;
+    --accent-blue: #41b3a3;
+    --accent-green: #90be6d;
+    --text-light: #e0e1dd;
+    --border-radius: 12px;
+    --shadow: 0 4px 12px rgba(0,0,0,.25);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    background: var(--primary-dark);
+    color: var(--text-light);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 16px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 22px 15px;
+    background: var(--secondary-dark);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+}
+
+h1 {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+    color: var(--accent-blue);
+}
+
+.subtitle {
+    font-size: .95rem;
+    opacity: .9;
+}
+
+.input-section,
+.parts-section {
+    background: var(--secondary-dark);
+    padding: 20px;
+    border-radius: var(--border-radius);
+    margin-bottom: 25px;
+    box-shadow: var(--shadow);
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 15px;
+    background: rgba(255,255,255,.07);
+    border: 2px solid rgba(255,255,255,.12);
+    border-radius: var(--border-radius);
+    color: var(--text-light);
+    font-size: 1rem;
+    resize: vertical;
+}
+
+textarea:focus,
+input:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+}
+
+.config-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 15px;
+}
+
+.words-input {
+    flex: 1;
+    min-width: 180px;
+}
+
+input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    background: rgba(255,255,255,.07);
+    border: 2px solid rgba(255,255,255,.12);
+    border-radius: var(--border-radius);
+    color: var(--text-light);
+    font-size: 1rem;
+}
+
+button {
+    background: var(--accent-blue);
+    color: white;
+    border: none;
+    padding: 13px 18px;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    min-height: 46px;
+    transition: .2s;
+}
+
+button:hover {
+    filter: brightness(1.1);
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+.parts-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: var(--accent-green);
+    font-size: 1.3rem;
+}
+
+.parts-container {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.part {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    margin-bottom: 15px;
+}
+
+.part-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.part-info {
+    font-weight: 700;
+    color: var(--accent-blue);
+}
+
+.part-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 220px;
+    overflow-y: auto;
+    line-height: 1.7;
+    padding: 12px;
+    background: rgba(0,0,0,.12);
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.part-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.copy-btn {
+    background: var(--accent-green);
+}
+
+.select-btn {
+    background: #526780;
+}
+
+.copy-all-btn {
+    background: #6379bc;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px 15px;
+    opacity: .7;
+}
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #314e40;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 12px;
+    opacity: 0;
+    transition: .25s;
+    z-index: 1000;
+    text-align: center;
+    max-width: 90%;
+    pointer-events: none;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Ventana de copia manual */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 2000;
+    padding: 15px;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--secondary-dark);
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.modal-content h2 {
+    margin-bottom: 10px;
+}
+
+.modal-content p {
+    margin-bottom: 12px;
+}
+
+#manualCopyText {
+    width: 100%;
+    height: 45vh;
+    min-height: 200px;
+    resize: vertical;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.modal-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.close-btn {
+    background: #64748b;
+}
+
+footer {
+    text-align: center;
+    padding: 20px 10px;
+    font-size: .85rem;
+    opacity: .65;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    .config-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .words-input {
+        width: 100%;
+    }
+
+    .config-group button {
+        width: 100%;
+    }
+
+    .part-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .part-actions button {
+        flex: 1;
+    }
+
+    .modal-buttons button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Divisor de Texto para IA</h1>
+    <p class="subtitle">
+        Divide transcripciones largas en partes manejables,
+        respetando los turnos de los hablantes.
+    </p>
+</header>
+
+<section class="input-section">
+
+    <div class="input-group">
+        <label for="textInput">
+            Pega tu texto aquí (Speaker 1:, Speaker 2:, etc.):
+        </label>
+
+        <textarea id="textInput"
+            placeholder="Pega aquí tu transcripción..."></textarea>
+    </div>
+
+    <div class="config-group">
+
+        <div class="words-input">
+            <label for="wordLimit">Palabras por parte:</label>
+
+            <input type="number"
+                id="wordLimit"
+                min="1"
+                max="20000"
+                value="800">
+        </div>
+
+        <button id="divideBtn">Dividir texto</button>
+    </div>
+
+</section>
+
+<section class="parts-section">
+
+    <div class="parts-header">
+        <h2>Partes generadas</h2>
+        <span id="partsCount">0 partes</span>
+    </div>
+
+    <button id="copyAllBtn"
+        class="copy-all-btn"
+        style="display:none">
+        Copiar todas las partes
+    </button>
+
+    <div class="parts-container" id="partsContainer">
+        <div class="empty-state">
+            Pega un texto y pulsa "Dividir texto".
+        </div>
+    </div>
+
+</section>
+
+<footer>
+    Divisor de Texto para IA · Optimizado para móviles
+</footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Modal de respaldo para copia manual -->
+<div class="modal" id="copyModal">
+    <div class="modal-content">
+
+        <h2>Copiar texto manualmente</h2>
+
+        <p>
+            Tu navegador bloqueó la copia automática.
+            El texto ya está seleccionado o listo para seleccionar.
+            Mantén pulsado el texto y elige <b>Copiar</b>.
+        </p>
+
+        <textarea id="manualCopyText"
+            readonly
+            spellcheck="false"></textarea>
+
+        <div class="modal-buttons">
+            <button id="selectManualBtn" class="select-btn">
+                Seleccionar texto
+            </button>
+
+            <button id="closeModalBtn" class="close-btn">
+                Cerrar
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+"use strict";
+
+// =============================================
+// ELEMENTOS
+// =============================================
+
+const textInput = document.getElementById("textInput");
+
+// =============================================
+// NORMALIZAR ETIQUETAS DE VOZ AL PEGAR/ESCRIBIR
+// =============================================
+
+// Convierte las etiquetas de MiAndroidAccesible al formato Speaker
+// y elimina las tres líneas de configuración TTS indicadas.
+function normalizeSpeakerTags(text) {
+    return text
+        .replace(/\{\{@\+dlg[123]=org\.nobody\.multitts\.MiAndroidAccesible\.nirenr\.talkman,(?:es_ES,microsoft_es-ES-AlvaroNeural|es_MX,microsoft_es-MX-(?:JorgeNeural|DaliaNeural))-MiAndroidAccesible\}\}/g, "")
+        .replace(/\{\{@dlg1\}\}/g, "Speaker 1: ")
+        .replace(/\{\{@dlg2\}\}/g, "Speaker 2: ")
+        .replace(/\{\{@dlg3\}\}/g, "Speaker 3: ");
+}
+
+// La normalización se aplica automáticamente al pegar o modificar el texto.
+textInput.addEventListener("input", () => {
+    const original = textInput.value;
+    const normalized = normalizeSpeakerTags(original);
+    if (normalized !== original) {
+        const cursor = textInput.selectionStart;
+        textInput.value = normalized;
+        const adjustedCursor = Math.min(normalized.length, cursor);
+        textInput.setSelectionRange(adjustedCursor, adjustedCursor);
+    }
+});
+const wordLimitInput = document.getElementById("wordLimit");
+const divideBtn = document.getElementById("divideBtn");
+const partsContainer = document.getElementById("partsContainer");
+const partsCount = document.getElementById("partsCount");
+const toast = document.getElementById("toast");
+
+const copyAllBtn = document.getElementById("copyAllBtn");
+const copyModal = document.getElementById("copyModal");
+const manualCopyText = document.getElementById("manualCopyText");
+const selectManualBtn = document.getElementById("selectManualBtn");
+const closeModalBtn = document.getElementById("closeModalBtn");
+
+let generatedParts = [];
+let toastTimer = null;
+
+
+// =============================================
+// MENSAJES
+// =============================================
+
+function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
+
+
+// =============================================
+// CONTADOR DE PALABRAS
+// =============================================
+
+function countWords(text) {
+    const trimmed = text.trim();
+
+    if (!trimmed) return 0;
+
+    return trimmed.split(/\s+/).filter(Boolean).length;
+}
+
+
+// =============================================
+// SISTEMA DE COPIA MEJORADO
+// =============================================
+
+async function copyToClipboard(text) {
+
+    // Método 1: Clipboard API moderna
+    try {
+        if (navigator.clipboard &&
+            typeof navigator.clipboard.writeText === "function") {
+
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+    } catch (error) {
+        console.warn("Clipboard API no disponible:", error);
+    }
+
+    // Método 2: textarea temporal + execCommand
+    try {
+        const temp = document.createElement("textarea");
+
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+
+        temp.style.position = "fixed";
+        temp.style.top = "0";
+        temp.style.left = "-9999px";
+        temp.style.opacity = "0";
+        temp.style.fontSize = "16px";
+
+        document.body.appendChild(temp);
+
+        temp.focus();
+        temp.select();
+        temp.setSelectionRange(0, temp.value.length);
+
+        const success = document.execCommand("copy");
+
+        document.body.removeChild(temp);
+
+        if (success) {
+            return true;
+        }
+
+    } catch (error) {
+        console.warn("Método alternativo de copia falló:", error);
+    }
+
+    // Método 3: Mostrar ventana para copia manual
+    return false;
+}
+
+
+// =============================================
+// COPIAR O MOSTRAR COPIA MANUAL
+// =============================================
+
+async function copyOrShowManual(text, successMessage) {
+
+    const copied = await copyToClipboard(text);
+
+    if (copied) {
+        showToast(successMessage);
+    } else {
+        openManualCopy(text);
+    }
+}
+
+
+// =============================================
+// COPIA MANUAL
+// =============================================
+
+function openManualCopy(text) {
+
+    manualCopyText.value = text;
+    copyModal.classList.add("show");
+
+    setTimeout(() => {
+        selectManualText();
+    }, 150);
+}
+
+
+function selectManualText() {
+
+    manualCopyText.focus();
+    manualCopyText.select();
+    manualCopyText.setSelectionRange(
+        0,
+        manualCopyText.value.length
+    );
+
+    showToast("Texto seleccionado. Mantén pulsado y elige Copiar.");
+}
+
+
+selectManualBtn.addEventListener("click", selectManualText);
+
+
+closeModalBtn.addEventListener("click", () => {
+    copyModal.classList.remove("show");
+});
+
+
+copyModal.addEventListener("click", (event) => {
+    if (event.target === copyModal) {
+        copyModal.classList.remove("show");
+    }
+});
+
+
+// =============================================
+// DIVISIÓN DE TEXTO
+// =============================================
+
+// Detecta Speaker 1:, speaker 2:, SPEAKER 10:, etc.
+// Acepta espacios adicionales y diferencias de mayúsculas.
+const speakerRegex = /Speaker\s+\d+\s*:/i;
+
+
+function splitIntoSpeakerTurns(text) {
+
+    const matches = [...text.matchAll(
+        /Speaker\s+\d+\s*:/gi
+    )];
+
+    // Si no hay speakers, dividir por párrafos
+    if (matches.length === 0) {
+
+        return text
+            .split(/\n\s*\n/)
+            .map(block => block.trim())
+            .filter(Boolean);
+    }
+
+    const turns = [];
+
+    // Texto inicial antes del primer Speaker, si existe
+    const firstIndex = matches[0].index;
+
+    if (firstIndex > 0) {
+        const intro = text.substring(0, firstIndex).trim();
+
+        if (intro) {
+            turns.push(intro);
+        }
+    }
+
+    for (let i = 0; i < matches.length; i++) {
+
+        const start = matches[i].index;
+
+        const end = i + 1 < matches.length
+            ? matches[i + 1].index
+            : text.length;
+
+        const turn = text.substring(start, end).trim();
+
+        if (turn) {
+            turns.push(turn);
+        }
+    }
+
+    return turns;
+}
+
+
+function divideText() {
+
+    const text = normalizeSpeakerTags(textInput.value).trim();
+
+    let wordLimit = parseInt(wordLimitInput.value, 10);
+
+    if (!text) {
+        showToast("Por favor, introduce un texto.");
+        textInput.focus();
+        return;
+    }
+
+    if (isNaN(wordLimit) || wordLimit < 1) {
+        showToast("Introduce un límite válido de palabras.");
+        wordLimitInput.focus();
+        return;
+    }
+
+    // Evita límites excesivos o inválidos
+    wordLimit = Math.min(wordLimit, 20000);
+
+    const turns = splitIntoSpeakerTurns(text);
+
+    if (!turns.length) {
+        showToast("No se encontró contenido para dividir.");
+        return;
+    }
+
+    const parts = [];
+
+    let currentPart = "";
+    let currentWordCount = 0;
+
+    for (const turn of turns) {
+
+        const turnWords = countWords(turn);
+
+        // Si un turno por sí solo supera el límite,
+        // no lo cortamos para preservar el diálogo.
+        if (!currentPart) {
+
+            currentPart = turn;
+            currentWordCount = turnWords;
+            continue;
+        }
+
+        // Si cabe el siguiente turno, lo añadimos
+        if (currentWordCount + turnWords <= wordLimit) {
+
+            currentPart += "\n\n" + turn;
+            currentWordCount += turnWords;
+
+        } else {
+
+            // Guardar parte actual
+            parts.push(currentPart.trim());
+
+            // Iniciar una nueva parte
+            currentPart = turn;
+            currentWordCount = turnWords;
+        }
+    }
+
+    // Guardar última parte
+    if (currentPart.trim()) {
+        parts.push(currentPart.trim());
+    }
+
+    generatedParts = parts;
+
+    renderParts(parts);
+
+    partsCount.textContent =
+        parts.length + (parts.length === 1 ? " parte" : " partes");
+
+    copyAllBtn.style.display =
+        parts.length > 0 ? "block" : "none";
+
+    showToast("Texto dividido en " + parts.length + " partes.");
+}
+
+
+// =============================================
+// MOSTRAR RESULTADOS
+// =============================================
+
+function renderParts(parts) {
+
+    partsContainer.replaceChildren();
+
+    if (!parts.length) {
+
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No se generaron partes.";
+
+        partsContainer.appendChild(empty);
+        return;
+    }
+
+    parts.forEach((part, index) => {
+
+        const partElement = document.createElement("div");
+        partElement.className = "part";
+
+        const header = document.createElement("div");
+        header.className = "part-header";
+
+        const info = document.createElement("div");
+        info.className = "part-info";
+
+        info.textContent =
+            `Parte ${index + 1} / ${parts.length} · ${countWords(part)} palabras`;
+
+        header.appendChild(info);
+
+        const content = document.createElement("div");
+        content.className = "part-content";
+
+        // Importante: textContent evita interpretar
+        // la transcripción como código HTML.
+        content.textContent = part;
+
+        const actions = document.createElement("div");
+        actions.className = "part-actions";
+
+        // Botón copiar
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "Copiar parte " + (index + 1);
+
+        copyBtn.addEventListener("click", async () => {
+
+            await copyOrShowManual(
+                part,
+                `Parte ${index + 1} copiada.`
+            );
+        });
+
+        // Botón seleccionar
+        const selectBtn = document.createElement("button");
+        selectBtn.className = "select-btn";
+        selectBtn.textContent = "Seleccionar texto";
+
+        selectBtn.addEventListener("click", () => {
+            openManualCopy(part);
+        });
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(selectBtn);
+
+        partElement.appendChild(header);
+        partElement.appendChild(content);
+        partElement.appendChild(actions);
+
+        partsContainer.appendChild(partElement);
+    });
+}
+
+
+// =============================================
+// COPIAR TODAS LAS PARTES
+// =============================================
+
+copyAllBtn.addEventListener("click", async () => {
+
+    if (!generatedParts.length) {
+        showToast("Primero debes dividir un texto.");
+        return;
+    }
+
+    const allText = generatedParts
+        .map((part, index) => {
+            return `========== PARTE ${index + 1} ==========\n\n${part}`;
+        })
+        .join("\n\n");
+
+    await copyOrShowManual(
+        allText,
+        "Todas las partes copiadas."
+    );
+});
+
+
+// =============================================
+// EVENTOS
+// =============================================
+
+divideBtn.addEventListener("click", divideText);
+
+wordLimitInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        divideText();
+    }
+});
+
+// Permitir Ctrl+Enter para dividir desde el cuadro de texto
+textInput.addEventListener("keydown", (event) => {
+    if (event.ctrlKey && event.key === "Enter") {
+        divideText();
+    }
+});
+
+</script>
+
+</body>
+</html>
